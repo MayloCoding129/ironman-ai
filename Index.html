@@ -1,0 +1,91 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#17100f">
+<title>IRONMAN AI – Prototyp</title>
+<style>
+:root{--gold:#f2b544;--red:#a92720;--bg:#100d0d;--panel:#211817;--muted:#c9b9a5}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(circle at 50% 12%,#4a1b16 0,#17100f 42%,#0b0909 100%);color:#fff;font-family:system-ui,-apple-system,Segoe UI,sans-serif;min-height:100vh;display:flex;justify-content:center}
+main{width:min(100%,520px);padding:26px 20px 34px;display:flex;flex-direction:column;align-items:center;gap:18px}
+.logo{width:142px;height:142px;border-radius:50%;display:grid;place-items:center;background:radial-gradient(circle,#fff7d4 0 8%,#f2b544 9% 17%,#a92720 18% 30%,#41110f 31% 57%,#100d0d 58%);box-shadow:0 0 28px #e49a3b88, inset 0 0 18px #ffdc8c66;border:2px solid #d99a37}
+.logo span{font-size:48px;filter:drop-shadow(0 0 7px #fff)}
+h1{margin:0;color:var(--gold);letter-spacing:3px;font-size:30px;text-align:center}
+.sub{margin-top:-12px;color:var(--muted);font-size:12px;letter-spacing:2px}
+.greeting{font-size:22px;font-weight:750;margin:4px 0 0}
+.status{color:var(--muted);font-size:14px;text-align:center;min-height:22px}
+.panel{width:100%;background:#211817dd;border:1px solid #7d4b30;border-radius:20px;padding:17px;box-shadow:0 12px 32px #0005}
+.answer{min-height:66px;line-height:1.45;color:#f8eee2}
+.actions{display:grid;grid-template-columns:1fr 1fr;gap:12px;width:100%}
+button{border:0;border-radius:15px;padding:15px 12px;font-size:15px;font-weight:700;color:white;background:linear-gradient(135deg,#a92720,#681813);box-shadow:0 5px 14px #0005;cursor:pointer}
+button.secondary{background:linear-gradient(135deg,#b77a20,#69420d)}
+button:disabled{opacity:.55;cursor:not-allowed}
+button:active{transform:scale(.98)}
+.call{width:100%;display:none;align-items:center;flex-direction:column;gap:13px;padding:18px;background:#1a1413;border:1px solid #a8752e;border-radius:20px}
+.call .orb{width:88px;height:88px;border-radius:50%;background:radial-gradient(circle,#ffe9a8,#e6a32d 30%,#a92720 65%,#34100e);box-shadow:0 0 30px #e6a32d88}
+.call button{background:#a92720;min-width:145px}
+.small{font-size:12px;color:var(--muted);text-align:center;line-height:1.45}
+footer{font-size:11px;color:#a99887;text-align:center;margin-top:3px}
+</style>
+</head>
+<body>
+<main>
+  <div class="logo" aria-hidden="true"><span>◈</span></div>
+  <h1>IRONMAN AI</h1>
+  <div class="sub">DEIN PERSÖNLICHER ASSISTENT</div>
+  <div class="greeting">Hallo Boss!</div>
+  <div class="status" id="status">Bereit. Drücke auf Sprechen.</div>
+  <section class="panel">
+    <div class="answer" id="answer">Ich bin Ironman. Was kann ich heute für dich tun?</div>
+  </section>
+  <div class="actions">
+    <button id="speak">🎙️ Sprechen</button>
+    <button class="secondary" id="say">🔊 Antwort hören</button>
+    <button id="callBtn">📞 Telefon-Modus</button>
+    <button class="secondary" id="stop">⏹ Stopp</button>
+  </div>
+  <section class="call" id="call">
+    <div class="orb"></div>
+    <strong>IRONMAN AI – Sprachchat</strong>
+    <div class="status" id="callStatus">Verbindung bereit (Prototyp)</div>
+    <button id="endCall">Anruf beenden</button>
+  </section>
+  <div class="small">Dies ist der erste lokale Prototyp. Die Sprachfunktionen hängen von deinem Browser ab. Eine echte Online-KI und echte Telefonverbindung müssen später sicher eingerichtet werden.</div>
+  <footer>IRONMAN AI • Version 0.1</footer>
+</main>
+<script>
+const statusEl=document.getElementById('status'), answerEl=document.getElementById('answer');
+const callBox=document.getElementById('call'), callStatus=document.getElementById('callStatus');
+let recognition=null, lastText=answerEl.textContent;
+function speak(text){
+  if(!('speechSynthesis' in window)){statusEl.textContent='Sprachausgabe wird in diesem Browser nicht unterstützt.';return;}
+  speechSynthesis.cancel();
+  const u=new SpeechSynthesisUtterance(text);u.lang='de-DE';u.rate=.88;u.pitch=.72;
+  const voices=speechSynthesis.getVoices();const v=voices.find(x=>x.lang.toLowerCase().startsWith('de') && /male| männ|mark|daniel|hans/i.test(x.name));
+  if(v)u.voice=v;
+  speechSynthesis.speak(u);
+}
+function respond(text){
+  const t=text.toLowerCase();let reply;
+  if(/hallo|hi|hey/.test(t)) reply='Hallo Boss! Schön, dass du da bist. Was kann ich für dich tun?';
+  else if(/wer bist du/.test(t)) reply='Ich bin Ironman, dein persönlicher KI-Assistent im Prototyp.';
+  else if(/uhrzeit|wie spät/.test(t)) reply='Die aktuelle Uhrzeit ist '+new Date().toLocaleTimeString('de-DE',{hour:'2-digit',minute:'2-digit'})+'.';
+  else if(/witz/.test(t)) reply='Warum können Geister so schlecht lügen? Weil man durch sie hindurchsieht!';
+  else reply='Ich habe dich gehört: '+text+'. Die echte Online-KI wird in einer späteren Version angeschlossen.';
+  lastText=reply;answerEl.textContent=reply;statusEl.textContent='Ironman hat geantwortet.';speak(reply);
+}
+const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
+if(SR){recognition=new SR();recognition.lang='de-DE';recognition.interimResults=false;recognition.maxAlternatives=1;
+ recognition.onstart=()=>statusEl.textContent='Ich höre zu …';
+ recognition.onresult=e=>respond(e.results[0][0].transcript);
+ recognition.onerror=e=>statusEl.textContent='Mikrofon-Fehler: '+e.error+'. Prüfe die Browser-Berechtigung.';
+ recognition.onend=()=>{if(statusEl.textContent==='Ich höre zu …')statusEl.textContent='Bereit.';};
+}else{document.getElementById('speak').disabled=true;statusEl.textContent='Spracherkennung wird in diesem Browser nicht unterstützt. Probiere Safari oder Chrome.';}
+document.getElementById('speak').onclick=()=>{try{recognition&&recognition.start();}catch(e){statusEl.textContent='Mikrofon ist bereits aktiv.';}};
+document.getElementById('say').onclick=()=>speak(lastText);
+document.getElementById('stop').onclick=()=>{speechSynthesis.cancel();if(recognition)recognition.stop();statusEl.textContent='Gestoppt.';};
+document.getElementById('callBtn').onclick=()=>{callBox.style.display='flex';callStatus.textContent='Sprachchat-Prototyp geöffnet';statusEl.textContent='Telefon-Modus geöffnet.';};
+document.getElementById('endCall').onclick=()=>{callBox.style.display='none';speechSynthesis.cancel();if(recognition)recognition.stop();statusEl.textContent='Telefon-Modus beendet.';};
+</script>
+</body></html>
